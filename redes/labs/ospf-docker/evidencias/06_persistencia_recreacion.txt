@@ -1,0 +1,126 @@
+timestamp=2026-11-12T15:19:16.1459904-05:00
+=== r1 write memory ===
+Note: this version of vtysh never writes vtysh.conf
+Building Configuration...
+Integrated configuration saved to /etc/frr/frr.conf
+[OK]
+=== r2 write memory ===
+Note: this version of vtysh never writes vtysh.conf
+Building Configuration...
+Integrated configuration saved to /etc/frr/frr.conf
+[OK]
+ ospf-docker-r1-1 Copying ospf-docker-r1-1:/etc/frr/frr.conf to .\labs\ospf-docker\evidencias\r1-base.conf
+ ospf-docker-r1-1 Copied ospf-docker-r1-1:/etc/frr/frr.conf to .\labs\ospf-docker\evidencias\r1-base.conf
+ ospf-docker-r2-1 Copying ospf-docker-r2-1:/etc/frr/frr.conf to .\labs\ospf-docker\evidencias\r2-base.conf
+ ospf-docker-r2-1 Copied ospf-docker-r2-1:/etc/frr/frr.conf to .\labs\ospf-docker\evidencias\r2-base.conf
+=== before recreate ps ===
+NAME                  IMAGE               COMMAND                  SERVICE   CREATED         STATUS         PORTS
+ospf-docker-host1-1   ospf-docker-host1   "sh /usr/local/bin/s…"   host1     9 minutes ago   Up 9 minutes   
+ospf-docker-host2-1   ospf-docker-host2   "sh /usr/local/bin/s…"   host2     9 minutes ago   Up 9 minutes   
+ospf-docker-r1-1      ospf-docker-r1      "/sbin/tini -- sh /u…"   r1        9 minutes ago   Up 9 minutes   
+ospf-docker-r2-1      ospf-docker-r2      "/sbin/tini -- sh /u…"   r2        9 minutes ago   Up 9 minutes   
+=== docker compose up -d --force-recreate ===
+ Container ospf-docker-host2-1 Recreate 
+ Container ospf-docker-r1-1 Recreate 
+ Container ospf-docker-r2-1 Recreate 
+ Container ospf-docker-host1-1 Recreate 
+ Container ospf-docker-r2-1 Recreated 
+ Container ospf-docker-r1-1 Recreated 
+ Container ospf-docker-host2-1 Recreated 
+ Container ospf-docker-host1-1 Recreated 
+ Container ospf-docker-r2-1 Starting 
+ Container ospf-docker-host2-1 Starting 
+ Container ospf-docker-host1-1 Starting 
+ Container ospf-docker-r1-1 Starting 
+ Container ospf-docker-r2-1 Started 
+ Container ospf-docker-host2-1 Started 
+ Container ospf-docker-host1-1 Started 
+ Container ospf-docker-r1-1 Started 
+=== after recreate ps ===
+NAME                  IMAGE               COMMAND                  SERVICE   CREATED          STATUS          PORTS
+ospf-docker-host1-1   ospf-docker-host1   "sh /usr/local/bin/s…"   host1     19 seconds ago   Up 15 seconds   
+ospf-docker-host2-1   ospf-docker-host2   "sh /usr/local/bin/s…"   host2     19 seconds ago   Up 15 seconds   
+ospf-docker-r1-1      ospf-docker-r1      "/sbin/tini -- sh /u…"   r1        19 seconds ago   Up 15 seconds   
+ospf-docker-r2-1      ospf-docker-r2      "/sbin/tini -- sh /u…"   r2        19 seconds ago   Up 15 seconds   
+=== r1 config after recreate ===
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname r1
+domainname localdomain
+log stdout
+service integrated-vtysh-config
+!
+interface eth0
+ ip ospf passive
+exit
+!
+router ospf
+ ospf router-id 1.1.1.1
+ network 10.1.1.0/24 area 0
+ network 10.1.2.0/24 area 0
+exit
+!
+end
+=== r1 neighbor after recreate ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 2-Way/DROther   5.798s            34.201s 10.1.2.2        eth1:10.1.2.1                        0     0     0
+
+=== r1 routes after recreate ===
+=== r2 config after recreate ===
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname r2
+domainname localdomain
+log stdout
+service integrated-vtysh-config
+!
+interface eth0
+ ip ospf passive
+exit
+!
+router ospf
+ ospf router-id 2.2.2.2
+ network 10.1.2.0/24 area 0
+ network 10.1.3.0/24 area 0
+exit
+!
+end
+=== r2 neighbor after recreate ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+1.1.1.1           1 2-Way/DROther   6.033s            33.966s 10.1.2.1        eth1:10.1.2.2                        0     0     0
+
+=== r2 routes after recreate ===
+=== ping post recreate ===
+PING 10.1.3.10 (10.1.3.10) 56(84) bytes of data.
+From 10.1.1.1 icmp_seq=1 Destination Net Unreachable
+From 10.1.1.1 icmp_seq=2 Destination Net Unreachable
+From 10.1.1.1 icmp_seq=3 Destination Net Unreachable
+
+--- 10.1.3.10 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2005ms
+
+
+=== convergence poll 2026-11-12T15:20:22.1761976-05:00 ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Full/DR         16.008s           38.986s 10.1.2.2        eth1:10.1.2.1                        0     0     0
+
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+O>* 10.1.3.0/24 [110/20] via 10.1.2.2, eth1, weight 1, 00:00:11

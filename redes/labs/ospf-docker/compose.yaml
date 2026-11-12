@@ -1,0 +1,85 @@
+name: ospf-docker
+
+x-router: &router
+  build: ./router
+  cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+  sysctls:
+    net.ipv4.ip_forward: "1"
+    net.ipv4.conf.all.rp_filter: "0"
+    net.ipv4.conf.default.rp_filter: "0"
+
+services:
+  r1:
+    <<: *router
+    hostname: r1
+    volumes:
+      - r1-config:/etc/frr
+    networks:
+      lan1:
+        ipv4_address: 10.1.1.1
+        interface_name: eth0
+      transito:
+        ipv4_address: 10.1.2.1
+        interface_name: eth1
+  r2:
+    <<: *router
+    hostname: r2
+    volumes:
+      - r2-config:/etc/frr
+    networks:
+      lan2:
+        ipv4_address: 10.1.3.1
+        interface_name: eth0
+      transito:
+        ipv4_address: 10.1.2.2
+        interface_name: eth1
+  host1:
+    build: ./host
+    hostname: host1
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment:
+      ROUTER: 10.1.1.1
+    networks:
+      lan1:
+        ipv4_address: 10.1.1.10
+        interface_name: eth0
+  host2:
+    build: ./host
+    hostname: host2
+    cap_add: [NET_ADMIN, NET_RAW]
+    environment:
+      ROUTER: 10.1.3.1
+    networks:
+      lan2:
+        ipv4_address: 10.1.3.10
+        interface_name: eth0
+
+networks:
+  lan1:
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 10.1.1.0/24
+          gateway: 10.1.1.254
+  transito:
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 10.1.2.0/24
+          gateway: 10.1.2.254
+  lan2:
+    driver_opts:
+      com.docker.network.bridge.inhibit_ipv4: "true"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 10.1.3.0/24
+          gateway: 10.1.3.254
+
+volumes:
+  r1-config:
+  r2-config:

@@ -1,0 +1,5 @@
+timestamp=2026-11-12T15:20:44.8119697-05:00
+=== start tcpdump protocol 89 ===
+=== tcpdump process ===
+  111 root      0:00 tcpdump -U -s 0 -ni eth1 -w /tmp/ospf.pcap ip proto 89
+-rw-r--r--    1 root     root            24 Nov 12 20:20 /tmp/ospf.pcap

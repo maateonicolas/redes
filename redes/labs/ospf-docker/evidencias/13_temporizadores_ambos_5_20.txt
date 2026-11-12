@@ -1,0 +1,123 @@
+timestamp=2026-11-12T15:26:02.2205769-05:00
+=== apply 5/20 on r2 ===
+% Configuration applied with notes:
+No changes found to be committed!
+
+=== convergence poll 2026-11-12T15:26:02.8151541-05:00 ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Init/DROther    0.192s            19.807s 10.1.2.2        eth1:10.1.2.1                        0     0     0
+
+
+
+=== convergence poll 2026-11-12T15:26:06.2380136-05:00 ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Init/DROther    3.606s            16.393s 10.1.2.2        eth1:10.1.2.1                        0     0     0
+
+
+
+=== convergence poll 2026-11-12T15:26:09.6348017-05:00 ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Full/DR         2.532s            17.990s 10.1.2.2        eth1:10.1.2.1                        2     0     0
+
+
+
+=== convergence poll 2026-11-12T15:26:13.0114908-05:00 ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Full/DR         5.916s            19.606s 10.1.2.2        eth1:10.1.2.1                        1     0     0
+
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+O>* 10.1.3.0/24 [110/20] via 10.1.2.2, eth1, weight 1, 00:00:02
+converged=True
+=== r1 neighbor ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+2.2.2.2           1 Full/DR         6.295s            19.227s 10.1.2.2        eth1:10.1.2.1                        0     0     0
+
+=== r1 eth1 timers ===
+eth1 is up
+  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.1/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 1.1.1.1, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State Backup, Priority 1
+  Designated Router (ID) 2.2.2.2 Interface Address 10.1.2.2/24
+  Backup Designated Router (ID) 1.1.1.1, Interface Address 10.1.2.1
+  Saved Network-LSA sequence number 0x80000003
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 5s, Dead 20s, Wait 20s, Retransmit 5
+    Hello due in 3.501s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 4
+
+=== r1 routes ===
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+O>* 10.1.3.0/24 [110/20] via 10.1.2.2, eth1, weight 1, 00:00:02
+=== r2 neighbor ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+1.1.1.1           1 Full/Backup     6.894s            18.105s 10.1.2.1        eth1:10.1.2.2                        0     0     0
+
+=== r2 eth1 timers ===
+eth1 is up
+  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.2/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 2.2.2.2 Interface Address 10.1.2.2/24
+  Backup Designated Router (ID) 1.1.1.1, Interface Address 10.1.2.1
+  Saved Network-LSA sequence number 0x80000004
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 5s, Dead 20s, Wait 20s, Retransmit 5
+    Hello due in 3.431s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 4
+
+=== r2 routes ===
+Codes: K - kernel route, C - connected, L - local, S - static,
+       R - RIP, O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric, t - Table-Direct,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+IPv4 unicast VRF default:
+O>* 1.1.1.1/32 [110/10] via 10.1.2.1, eth1, weight 1, 00:00:03
+O>* 10.1.1.0/24 [110/20] via 10.1.2.1, eth1, weight 1, 00:00:03
+=== pings ===
+PING 10.1.3.10 (10.1.3.10) 56(84) bytes of data.
+64 bytes from 10.1.3.10: icmp_seq=1 ttl=62 time=0.076 ms
+64 bytes from 10.1.3.10: icmp_seq=2 ttl=62 time=0.646 ms
+64 bytes from 10.1.3.10: icmp_seq=3 ttl=62 time=0.073 ms
+
+--- 10.1.3.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2035ms
+rtt min/avg/max/mdev = 0.073/0.265/0.646/0.269 ms
+PING 10.1.1.10 (10.1.1.10) 56(84) bytes of data.
+64 bytes from 10.1.1.10: icmp_seq=1 ttl=62 time=0.266 ms
+64 bytes from 10.1.1.10: icmp_seq=2 ttl=62 time=0.063 ms
+64 bytes from 10.1.1.10: icmp_seq=3 ttl=62 time=0.070 ms
+
+--- 10.1.1.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2030ms
+rtt min/avg/max/mdev = 0.063/0.133/0.266/0.094 ms

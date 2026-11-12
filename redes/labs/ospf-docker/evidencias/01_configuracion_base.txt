@@ -1,0 +1,50 @@
+timestamp=2026-11-12T15:14:43.6003379-05:00
+% Unknown command: hostname r1
+% Unknown command: router ospf
+% Unknown command: ospf router-id 1.1.1.1
+% Unknown command: network 10.1.1.0/24 area 0
+% Unknown command: network 10.1.2.0/24 area 0
+% Unknown command: passive-interface eth0
+Note: this version of vtysh never writes vtysh.conf
+Building Configuration...
+Integrated configuration saved to /etc/frr/frr.conf
+[OK]
+=== r1 config ===
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname r1
+domainname localdomain
+log stdout
+service integrated-vtysh-config
+!
+end
+% Unknown command: hostname r2
+% Unknown command: router ospf
+% Unknown command: ospf router-id 2.2.2.2
+% Unknown command: network 10.1.3.0/24 area 0
+% Unknown command: network 10.1.2.0/24 area 0
+% Unknown command: passive-interface eth0
+Note: this version of vtysh never writes vtysh.conf
+Building Configuration...
+Integrated configuration saved to /etc/frr/frr.conf
+[OK]
+=== r2 config ===
+Building configuration...
+
+Current configuration:
+!
+frr version 10.7.1_git
+frr defaults traditional
+hostname r2
+domainname localdomain
+log stdout
+service integrated-vtysh-config
+!
+end
+=== link state ===
+% OSPF is not enabled in vrf default
+% OSPF is not enabled in vrf default

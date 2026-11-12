@@ -1,0 +1,23 @@
+LABORATORIO OSPF CON DOCKER DESKTOP
+
+Abra Docker Desktop y la guia Laboratorio_OSPF_Docker_Estudiantes.docx.
+Abra una terminal en esta carpeta, donde se encuentra compose.yaml.
+
+Validar y construir:
+  docker compose config --quiet
+  docker compose up -d --build
+
+La configuracion OSPF la realiza el estudiante siguiendo la guia.
+Se utilizan cuatro contenedores y tres redes.
+Docker Desktop incluye Docker Compose. No se necesita Python ni GNS3.
+
+Cerrar conservando la configuracion guardada:
+  docker compose down
+
+Comenzar desde cero, eliminando la configuracion de este laboratorio:
+  docker compose down -v
+  docker compose up -d
+
+Guarde sus evidencias antes de eliminar o recrear contenedores.
+Las imagenes base estan fijadas por digest. Los paquetes adicionales se
+instalan desde Alpine al construir y requieren acceso a Internet.

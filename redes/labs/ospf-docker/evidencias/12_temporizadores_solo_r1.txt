@@ -1,0 +1,92 @@
+timestamp=2026-11-12T15:24:46.2683122-05:00
+=== BEFORE ===
+eth1 is up
+  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.1/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 1.1.1.1, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State Backup, Priority 1
+  Designated Router (ID) 2.2.2.2 Interface Address 10.1.2.2/24
+  Backup Designated Router (ID) 1.1.1.1, Interface Address 10.1.2.1
+  Saved Network-LSA sequence number 0x80000002
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+    Hello due in 9.448s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 2
+
+eth1 is up
+  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.2/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 2.2.2.2 Interface Address 10.1.2.2/24
+  Backup Designated Router (ID) 1.1.1.1, Interface Address 10.1.2.1
+  Saved Network-LSA sequence number 0x80000003
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+    Hello due in 6.524s
+  Neighbor Count is 1, Adjacent neighbor count is 1
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 3
+
+=== apply 5/20 only on r1 ===
+% Configuration applied with notes:
+No changes found to be committed!
+=== AFTER 45 seconds neighbor/routing/timers/pings ===
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+
+eth1 is up
+  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.1/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 1.1.1.1, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 1.1.1.1 Interface Address 10.1.2.1/24
+  No backup designated router on this network
+  Saved Network-LSA sequence number 0x80000003
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 5s, Dead 20s, Wait 20s, Retransmit 5
+    Hello due in 4.245s
+  Neighbor Count is 0, Adjacent neighbor count is 0
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 2
+
+eth1 is up
+  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>
+  Internet Address 10.1.2.2/24, Broadcast 10.1.2.255, Area 0.0.0.0
+  MTU mismatch detection: enabled
+  Router ID 2.2.2.2, Network Type BROADCAST, Cost: 10
+  Transmit Delay is 1 sec, State DR, Priority 1
+  Designated Router (ID) 2.2.2.2 Interface Address 10.1.2.2/24
+  No backup designated router on this network
+  Saved Network-LSA sequence number 0x80000003
+  Multicast group memberships: OSPFAllRouters OSPFDesignatedRouters
+  Timer intervals configured, Hello 10s, Dead 40s, Wait 40s, Retransmit 5
+    Hello due in 0.363s
+  Neighbor Count is 0, Adjacent neighbor count is 0
+  Graceful Restart hello delay: 10s
+  LSA retransmissions: 3
+
+PING 10.1.3.10 (10.1.3.10) 56(84) bytes of data.
+From 10.1.1.1 icmp_seq=1 Destination Net Unreachable
+From 10.1.1.1 icmp_seq=2 Destination Net Unreachable
+From 10.1.1.1 icmp_seq=3 Destination Net Unreachable
+
+--- 10.1.3.10 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2050ms
+
+PING 10.1.1.10 (10.1.1.10) 56(84) bytes of data.
+From 10.1.3.1 icmp_seq=1 Destination Net Unreachable
+From 10.1.3.1 icmp_seq=2 Destination Net Unreachable
+From 10.1.3.1 icmp_seq=3 Destination Net Unreachable
+
+--- 10.1.1.10 ping statistics ---
+3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2049ms
+
