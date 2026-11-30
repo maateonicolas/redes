@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "http2-http3-redes"
+version = "0.1.0"
+description = "Comparación experimental de HTTP/2 y HTTP/3 bajo condiciones de red controladas"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "aioquic>=1.2,<2",
+  "httpx[http2]>=0.27,<1",
+  "matplotlib>=3.8,<4",
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+  "ruff>=0.6,<1",
+]
+ml = [
+  "scikit-learn>=1.4,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
