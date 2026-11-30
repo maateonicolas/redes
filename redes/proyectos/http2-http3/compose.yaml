@@ -1,0 +1,42 @@
+name: http23lab
+
+services:
+  caddy:
+    build:
+      context: docker/caddy
+    ports:
+      - "127.0.0.1:${HTTP23LAB_PORT:-8443}:443/tcp"
+      - "127.0.0.1:${HTTP23LAB_PORT:-8443}:443/udp"
+    volumes:
+      - caddy-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - --noproxy
+        - "*"
+        - --cacert
+        - /data/caddy/pki/authorities/local/root.crt
+        - --fail
+        - --silent
+        - --output
+        - /dev/null
+        - https://caddy/health
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  client:
+    profiles: ["experiment"]
+    build:
+      context: .
+      dockerfile: docker/client/Dockerfile
+    cap_add: [NET_ADMIN]
+    init: true
+    environment:
+      HTTP23LAB_CONTAINER: "1"
+    volumes:
+      - ./data/raw:/lab/data/raw
+
+volumes:
+  caddy-data:

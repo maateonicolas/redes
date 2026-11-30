@@ -7,16 +7,19 @@ name = "http2-http3-redes"
 version = "0.1.0"
 description = "Comparación experimental de HTTP/2 y HTTP/3 bajo condiciones de red controladas"
 readme = "README.md"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-  "aioquic>=1.2,<2",
-  "httpx[http2]>=0.27,<1",
   "matplotlib>=3.8,<4",
-  "numpy>=1.26,<3",
-  "pandas>=2.2,<4",
 ]
 
+[project.scripts]
+http23lab = "http23lab.cli:main"
+
 [project.optional-dependencies]
+client = [
+  "aioquic==1.2.0",
+  "httpx[http2]==0.28.1",
+]
 dev = [
   "pytest>=8,<9",
   "ruff>=0.6,<1",
