@@ -1,0 +1,25 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+https://caddy {
+	tls internal {
+		protocols tls1.3
+	}
+	handle /health {
+		respond "ok"
+	}
+	handle /payload.bin {
+		root * /srv
+		header Cache-Control "no-store"
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}
