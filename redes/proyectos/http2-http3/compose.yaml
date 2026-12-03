@@ -4,6 +4,7 @@ services:
   caddy:
     build:
       context: docker/caddy
+    cap_add: [NET_ADMIN]
     ports:
       - "127.0.0.1:${HTTP23LAB_PORT:-8443}:443/tcp"
       - "127.0.0.1:${HTTP23LAB_PORT:-8443}:443/udp"
@@ -15,6 +16,8 @@ services:
         - curl
         - --noproxy
         - "*"
+        - --resolve
+        - caddy:443:127.0.0.1
         - --cacert
         - /data/caddy/pki/authorities/local/root.crt
         - --fail
@@ -33,10 +36,10 @@ services:
       dockerfile: docker/client/Dockerfile
     cap_add: [NET_ADMIN]
     init: true
-    environment:
-      HTTP23LAB_CONTAINER: "1"
-    volumes:
-      - ./data/raw:/lab/data/raw
+
+networks:
+  default:
+    enable_ipv6: false
 
 volumes:
   caddy-data:

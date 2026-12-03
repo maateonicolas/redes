@@ -1,85 +1,89 @@
 """Recolecta los intentos y conserva el CSV aunque la ejecución se interrumpa."""
 
 import argparse
-import asyncio
 import csv
 import json
-import os
 import random
-import signal
-import socket
 import sys
 from datetime import UTC, datetime
 from itertools import product
 from pathlib import Path
-from uuid import UUID
 
-from .cli import matrix_options
-from .netem import interface_for, shaped, verified_qdisc
-from .schema import FIELDS, MEASUREMENT, PROTOCOLS, RATE_MBIT, WARMUP, Condition
+from .cli import docker
+from .netem import Egress, traffic_seen
+from .schema import FIELDS, MEASUREMENT, MODE, PATH_FIELDS, PROTOCOLS, TOPOLOGY, WARMUP, Condition
 
 
-async def collect(args: argparse.Namespace) -> bool:
-    try:
-        from .clients import HOST, attempt
-    except ModuleNotFoundError as exc:
-        raise RuntimeError(
-            f"Falta {exc.name}. Reconstruye la imagen del cliente con Compose."
-        ) from exc
+def collect(args: argparse.Namespace, run_id: str, client: str, server: str, ca: str) -> bool:
     rng = random.Random(args.semilla)
     conditions = [Condition(*pair) for pair in product(set(args.retardo), set(args.perdida))]
     conditions.sort(key=lambda condition: (condition.delay_ms, condition.loss_pct))
     rng.shuffle(conditions)
-    try:
-        address = socket.gethostbyname(HOST)
-    except socket.gaierror as exc:
-        raise RuntimeError(
-            "No se encuentra Caddy en la red de Compose. Ejecuta http23lab iniciar."
-        ) from exc
-    interface = interface_for(address)
-    output = Path("data/raw") / f"{args.run_id}.csv"
+    address = docker(
+        "docker", "exec", client, "python", "-c",
+        "import socket; print(socket.gethostbyname('caddy'))", timeout=10,
+    ).strip()
+    ida = Egress.toward(client, address)
+    vuelta = Egress.toward(server, ida.address)
+    if vuelta.address != address:
+        raise RuntimeError("La IP de origen de Caddy difiere de la IP resuelta por el cliente.")
+    output = Path("data/raw/bidireccional") / f"{run_id}.csv"
+    output.parent.mkdir(parents=True, exist_ok=True)
     print(f"CSV de la ejecución: {output}")
     failures = 0
-    ca = sys.stdin.read()
-    if "-----BEGIN CERTIFICATE-----" not in ca:
-        raise RuntimeError("Falta la CA pública de Caddy en la entrada del contenedor.")
     with output.open("x", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, FIELDS)
+        writer = csv.DictWriter(stream, (*FIELDS, *PATH_FIELDS))
         writer.writeheader()
         stream.flush()
         for condition in conditions:
-            print(
-                f"{condition.delay_ms} ms, {condition.loss_pct:g} % de pérdida, egreso {interface}"
-            )
+            scenario = f"{condition.delay_ms}ms_{condition.loss_pct:g}pct"
+            print(f"{scenario} por sentido: cliente/{ida.interface} y Caddy/{vuelta.interface}")
             metadata = {
-                "ejecucion_id": args.run_id,
+                "ejecucion_id": run_id,
+                "modo_degradacion": MODE,
+                "topologia": TOPOLOGY,
+                "escenario": scenario,
                 "ip_servidor": address,
-                "interfaz_cliente": interface,
+                "ip_cliente": ida.address,
+                "interfaz_cliente": ida.interface,
+                "interfaz_servidor": vuelta.interface,
                 "retardo_ms": condition.delay_ms,
                 "perdida_pct": condition.loss_pct,
-                "tasa_mbit": RATE_MBIT,
+                "retardo_ida_ms": condition.delay_ms,
+                "perdida_ida_pct": condition.loss_pct,
+                "retardo_vuelta_ms": condition.delay_ms,
+                "perdida_vuelta_pct": condition.loss_pct,
+                "tasa_mbit": 0,
                 "semilla_orden": args.semilla,
             }
-            with shaped(interface, condition):
+            with ida.shaped(condition), vuelta.shaped(condition):
                 for repetition in range(args.repeticiones + 1):
                     phase = WARMUP if repetition == 0 else MEASUREMENT
                     if repetition < 2 or repetition % 2:
                         order = rng.sample(PROTOCOLS, k=len(PROTOCOLS))
                     else:
                         order.reverse()
-                    observed_traffic = False
                     for position, protocol in enumerate(order, start=1):
-                        before = verified_qdisc(interface, condition)
+                        before = [end.snapshot(condition) for end in (ida, vuelta)]
                         date = datetime.now(UTC).isoformat()
-                        row = await attempt(protocol, ca, args.timeout)
-                        try:
-                            after = verified_qdisc(interface, condition)
-                        except RuntimeError as exc:
-                            after, problem = {}, str(exc)
-                        else:
-                            changed = any(after[key] > before[key] for key in ("packets", "drops"))
-                            observed_traffic |= changed
-                            problem = "" if changed else "Sin tráfico registrado en la cola netem."
+                        row = json.loads(docker(
+                            "docker", "exec", "-i", client, "python", "-m", "http23lab.worker",
+                            protocol, str(args.timeout), data=ca, timeout=args.timeout + 30,
+                        ))
+                        after = []
+                        problems = []
+                        for direction, end, initial in zip(
+                            ("ida", "vuelta"), (ida, vuelta), before, strict=True,
+                        ):
+                            try:
+                                snapshot = end.snapshot(condition)
+                            except RuntimeError as exc:
+                                snapshot = {}
+                                problems.append(f"{direction}: {exc}")
+                            if snapshot and not traffic_seen(initial, snapshot, condition):
+                                problems.append(f"{direction}: sin tráfico registrado.")
+                            after.append(snapshot)
+                        problem = " ".join(problems)
                         if problem:
                             row["error"] = " ".join(filter(None, (row["error"], problem)))
                             row["resultado"] = "error"
@@ -93,11 +97,13 @@ async def collect(args: argparse.Namespace) -> bool:
                             "repeticion": repetition,
                             "orden": position,
                             "netem_verificado": "no" if problem else "si",
-                            "netem_antes": json.dumps(before, separators=(",", ":")),
-                            "netem_despues": json.dumps(after, separators=(",", ":")),
+                            "netem_antes": json.dumps(before[0], separators=(",", ":")),
+                            "netem_despues": json.dumps(after[0], separators=(",", ":")),
+                            "netem_vuelta_antes": json.dumps(before[1], separators=(",", ":")),
+                            "netem_vuelta_despues": json.dumps(after[1], separators=(",", ":")),
                         })
                         stream.flush()
-                        if not after:
+                        if not all(after):
                             raise RuntimeError(problem)
                         if row["error"]:
                             print(
@@ -105,35 +111,5 @@ async def collect(args: argparse.Namespace) -> bool:
                                 file=sys.stderr,
                             )
                             failures += phase == MEASUREMENT
-                    if not observed_traffic:
-                        raise RuntimeError(
-                            "No se observó tráfico en netem. Consulta docs/metodologia.md."
-                        )
     print(f"Recolección terminada. Intentos de medición fallidos: {failures}. CSV: {output}")
     return failures < len(conditions) * args.repeticiones * len(PROTOCOLS)
-
-
-def interrupt(signum, frame) -> None:
-    raise KeyboardInterrupt
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Recolector interno del laboratorio.")
-    parser.add_argument("run_id", type=lambda value: UUID(value).hex)
-    matrix_options(parser)
-    args = parser.parse_args()
-    if os.environ.get("HTTP23LAB_CONTAINER") != "1":
-        parser.error("Ejecuta http23lab medir desde el proyecto para usar el contenedor cliente.")
-    signal.signal(signal.SIGTERM, interrupt)
-    try:
-        return 0 if asyncio.run(collect(args)) else 1
-    except (RuntimeError, OSError, ValueError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        return 1
-    except KeyboardInterrupt:
-        print("Recolección interrumpida. Se conservan los intentos ya escritos.", file=sys.stderr)
-        return 130
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

@@ -47,11 +47,14 @@ def matrix_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--timeout", type=seconds, default=30.0, metavar="SEGUNDOS")
 
 
-def docker(*args: str, capture: bool = True, data: str | None = None) -> str:
+def docker(*args: str, data: str | None = None, timeout: float | None = None) -> str:
     try:
         result = subprocess.run(
-            args, encoding="utf-8", errors="replace", input=data, capture_output=capture,
+            args, encoding="utf-8", errors="replace", input=data, capture_output=True,
+            timeout=timeout,
         )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"Docker agotó el tiempo de espera de {args[1]}.") from exc
     except FileNotFoundError as exc:
         raise RuntimeError(
             "Falta Docker. Instala Docker Desktop o Docker Engine con Compose."
@@ -76,24 +79,27 @@ def docker(*args: str, capture: bool = True, data: str | None = None) -> str:
 
 
 def collect_in_container(args: argparse.Namespace) -> None:
-    ca = docker(*COMPOSE, "exec", "-T", "caddy", "cat", CA_PATH)
+    from .collect import collect
+
+    servers = docker(*COMPOSE, "ps", "-q", "caddy").split()
+    if len(servers) != 1:
+        raise RuntimeError("Inicia un solo contenedor Caddy con http23lab iniciar.")
+    server = servers[0]
+    ca = docker("docker", "exec", server, "cat", CA_PATH, timeout=10)
     if "-----BEGIN CERTIFICATE-----" not in ca:
         raise RuntimeError("No se pudo leer la CA de Caddy. Reinicia el servidor del laboratorio.")
     run_id = uuid4().hex
-    name = f"http23lab-client-{run_id}"
-    Path("data/raw").mkdir(parents=True, exist_ok=True)
+    print("Preparando la imagen del cliente Linux.", flush=True)
+    docker(*COMPOSE, "--profile", "experiment", "build", "client")
+    client = docker(
+        *COMPOSE, "run", "--rm", "--no-deps", "-d",
+        "--name", "http23lab-medicion", "client",
+    ).strip()
     try:
-        docker(
-            *COMPOSE, "run", "--rm", "--build", "--no-deps", "-T", "--name", name,
-            "client", run_id,
-            "--retardo", *map(str, args.retardo), "--perdida", *map(str, args.perdida),
-            "--repeticiones", str(args.repeticiones), "--semilla", str(args.semilla),
-            "--timeout", str(args.timeout), capture=False, data=ca,
-        )
-    except KeyboardInterrupt:
-        # --rm elimina el espacio de red al salir, incluso si el cliente CLI se interrumpe.
-        subprocess.run(["docker", "stop", "--time", "8", name], capture_output=True)
-        raise
+        if not collect(args, run_id, client, server, ca):
+            raise RuntimeError("La ejecución no produjo mediciones válidas.")
+    finally:
+        docker("docker", "stop", "--time", "1", client, timeout=15)
 
 
 def main() -> int:
@@ -122,7 +128,7 @@ def main() -> int:
                 print(docker(*COMPOSE, "up", "--build", "--wait", "--wait-timeout", "60", "caddy"))
                 print("Caddy listo. Ejecuta http23lab medir para iniciar una recolección.")
             elif args.command == "detener":
-                docker(*COMPOSE, "down")
+                docker(*COMPOSE, "--profile", "experiment", "down")
                 print("Contenedores del laboratorio detenidos.")
             else:
                 collect_in_container(args)

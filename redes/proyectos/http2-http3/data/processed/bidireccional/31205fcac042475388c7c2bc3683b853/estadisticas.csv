@@ -1,0 +1,7 @@
+retardo_ms,perdida_pct,tasa_mbit,protocolo,metrica,intentos,validas,fallidas,mediana,q1,q3,iqr
+40,1.0,0,HTTP/2,ttfb_ms,1,1,0,259.2869099999007,,,
+40,1.0,0,HTTP/2,duracion_ms,1,1,0,2187.777780000033,,,
+40,1.0,0,HTTP/2,caudal_mbps,1,1,0,3.8343053287614404,,,
+40,1.0,0,HTTP/3,ttfb_ms,1,1,0,169.5003380000344,,,
+40,1.0,0,HTTP/3,duracion_ms,1,1,0,1121.0999390000325,,,
+40,1.0,0,HTTP/3,caudal_mbps,1,1,0,7.482480114558063,,,

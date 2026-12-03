@@ -1,0 +1,10 @@
+31205fcac042475388c7c2bc3683b853.csv: 1 condiciones, 4 filas válidas.
+retardo_ms,perdida_pct,protocolo,sentido,interfaz,contador,incremento_en_mediciones
+40,1.0,HTTP/2,ida,eth0,drops,1
+40,1.0,HTTP/2,ida,eth0,packets,355
+40,1.0,HTTP/2,vuelta,eth0,drops,3
+40,1.0,HTTP/2,vuelta,eth0,packets,737
+40,1.0,HTTP/3,ida,eth0,drops,3
+40,1.0,HTTP/3,ida,eth0,packets,258
+40,1.0,HTTP/3,vuelta,eth0,drops,3
+40,1.0,HTTP/3,vuelta,eth0,packets,856

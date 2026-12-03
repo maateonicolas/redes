@@ -1,0 +1,74 @@
+linux
+#1 [internal] load local bake definitions
+#1 reading from stdin 659B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 225B done
+#2 DONE 0.0s
+
+#3 [auth] library/caddy:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/caddy:2.10.2-alpine
+#4 DONE 0.7s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+#6 resolve docker.io/library/caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 31B done
+#7 DONE 0.0s
+
+#8 [2/4] RUN apk add --no-cache curl iproute2 iproute2-tc
+#8 CACHED
+
+#9 [3/4] COPY Caddyfile /etc/caddy/Caddyfile
+#9 CACHED
+
+#10 [4/4] RUN mkdir -p /srv && dd if=/dev/zero of=/srv/payload.bin bs=1048576 count=1
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:69c4eeae9f17d8406ebb96ac3962a3035e2ee6a69bdb26e17b47d2a10c9c2255 done
+#11 exporting config sha256:dc550642558f68616f6045c44fd1e5ea77d4f98b061e351f1ab4b4b5ed7d8855 done
+#11 exporting attestation manifest sha256:95b97f658ff785b03b95e21f54de0dcec7d2a1206e47891330eb9083c00353d4 0.0s done
+#11 exporting manifest list sha256:ab0fa87e660cf3105c77effd7a33471520ac77354af26c20fe3c69720513afb7 0.0s done
+#11 naming to docker.io/library/http23lab-caddy:latest done
+#11 unpacking to docker.io/library/http23lab-caddy:latest done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+Attaching to caddy-1
+
+Caddy listo. Ejecuta http23lab medir para iniciar una recolecci�n.
+Preparando la imagen del cliente Linux.
+CSV de la ejecuci�n: data\raw\bidireccional\6137508388c64557a4c51fa2d291cc2d.csv
+40ms_0pct por sentido: cliente/eth0 y Caddy/eth0
+Cola restaurada a noqueue: 4752e99ed896a7855cbf6ecbd986bee13785a4b76ae6f6395cfcc4795f94d921/eth0
+Cola restaurada a noqueue: c36d33888df0b788bfa0c4b9baeb3749bacbf334d8c695a4b647a24273849208/eth0
+0ms_1pct por sentido: cliente/eth0 y Caddy/eth0
+Cola restaurada a noqueue: 4752e99ed896a7855cbf6ecbd986bee13785a4b76ae6f6395cfcc4795f94d921/eth0
+Cola restaurada a noqueue: c36d33888df0b788bfa0c4b9baeb3749bacbf334d8c695a4b647a24273849208/eth0
+40ms_1pct por sentido: cliente/eth0 y Caddy/eth0
+Cola restaurada a noqueue: 4752e99ed896a7855cbf6ecbd986bee13785a4b76ae6f6395cfcc4795f94d921/eth0
+Cola restaurada a noqueue: c36d33888df0b788bfa0c4b9baeb3749bacbf334d8c695a4b647a24273849208/eth0
+0ms_0pct por sentido: cliente/eth0 y Caddy/eth0
+Recolecci�n terminada. Intentos de medici�n fallidos: 0. CSV: data\raw\bidireccional\6137508388c64557a4c51fa2d291cc2d.csv
+qdisc noqueue 0: dev lo root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc noqueue 0: dev eth0 root refcnt 2 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+NAME                IMAGE                                                                     COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+http23lab-caddy-1   sha256:21671d54cfbe45409f004307cbd5484e261a07ad186dd539d2206eed99a8ee40   "caddy run --config …"   caddy     8 minutes ago   Up 8 minutes (healthy)   127.0.0.1:8443->443/tcp, 127.0.0.1:8443->443/udp
+Contenedores del laboratorio detenidos.
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS

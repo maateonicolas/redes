@@ -4,7 +4,7 @@ Copia este prompt en Codex con IntelliJ abierto en el proyecto. Trabaja solament
 
 ## Objetivo
 
-Implementa el proyecto académico “Evaluación comparativa del rendimiento de HTTP/2 y HTTP/3 bajo condiciones de red controladas”. El resultado principal será un experimento reproducible que compare los dos protocolos con el mismo servidor y contenido local. El análisis estadístico es obligatorio; un árbol de decisión pequeño es una extensión opcional si se reúne suficiente información experimental.
+Implementa el proyecto académico “Evaluación comparativa del rendimiento de HTTP/2 y HTTP/3 bajo condiciones de red controladas”. La pregunta es cómo cambian el TTFB, la duración total y el caudal útil de cada protocolo al variar el retardo y la pérdida en ambos sentidos, con el mismo servidor, contenido y procedimiento. La matriz cruza 0 y 40 ms con 0 % y 1 %, con diez pares medidos y un par de calentamiento por condición.
 
 ## Antes de modificar archivos
 
@@ -27,14 +27,14 @@ Permite ejecutar una matriz pequeña y configurable de condiciones. Mantén fijo
 
 Implementa, como mínimo, estos campos en cada registro: identificador de ejecución, fecha/hora, protocolo solicitado, protocolo negociado, retardo configurado, pérdida configurada, número de repetición, tiempo hasta el primer byte, duración total, bytes recibidos, caudal calculado, resultado/error y versión/configuración del cliente. Guarda cada medición en CSV bajo `data/raw/`; nunca incluyas resultados inventados.
 
-Aplica retardo y pérdida con herramientas Linux `tc netem` dentro del entorno Docker/WSL2. Comprueba en qué dirección se están afectando los paquetes y descríbelo con precisión. Restablece las reglas al finalizar incluso si ocurre un error. Si Docker Desktop no permite controlar el tráfico como se espera, documenta el límite y propón una opción reproducible; no presentes los valores configurados como valores realmente aplicados sin comprobarlo.
+Aplica el retardo y la pérdida simétricamente con `tc netem` en los egresos del cliente y Caddy en la misma red bridge IPv4. Mantén ambos egresos con `noqueue` en la referencia 0 ms y 0 %. Mantén el ancho de banda sin límite artificial en toda la matriz. Verifica y restaura ambas interfaces, registra evidencia por sentido y conserva los datos históricos unidireccionales en sus rutas originales.
 
 ## Análisis y alcance
 
 - Calcula medianas y dispersión por protocolo y condición; muestra los valores individuales relevantes y cuántas mediciones válidas se usaron.
 - Genera gráficos comparables para TTFB, duración total y caudal, con títulos, unidades, leyenda y archivo de origen.
 - Presenta conclusiones limitadas al laboratorio local. No afirmes que un protocolo siempre es más rápido ni extrapoles a todo Internet.
-- Como extensión, agrega un árbol de decisión que prediga qué protocolo tiene menor mediana de duración para una condición de red. Agrupa por condición antes de crear etiquetas y separa entrenamiento/validación por condiciones completas para evitar fuga entre repeticiones. Si el dataset real no es suficiente, explica por qué se omite; no generes datos ficticios para completar el modelo.
+- Limita el análisis de la matriz de cuatro condiciones a estadísticas descriptivas. Cuatro escenarios no bastan para validar con rigor un árbol de decisión por condiciones independientes.
 
 ## Organización esperada
 
@@ -49,4 +49,4 @@ Añade una interfaz de línea de comandos sencilla para iniciar/detener el servi
 
 ## Entrega
 
-Al terminar, resume qué archivos creaste, cómo abrir el módulo Python en IntelliJ y qué comandos debe ejecutar el estudiante para iniciar el servidor, recolectar mediciones y generar el análisis. Separa los pasos que dependen de Docker Desktop/WSL2 de los que se ejecutan en Python. No realices mediciones reales ni inventes resultados.
+Entrega las instrucciones, el informe, los CSV reales, las tablas, los gráficos y la evidencia de ejecución y limpieza. Mantén los resultados históricos unidireccionales separados de la matriz bidireccional.

@@ -53,23 +53,49 @@ def test_netem_restores_noqueue_on_exception(monkeypatch):
         "options": {
             "delay": {"delay": 0.04},
             "loss-random": {"loss": 0.01},
-            "rate": {"rate": 12_500_000},
         },
         "packets": 0,
         "drops": 0,
     }
     noqueue = {"kind": "noqueue"}
     monkeypatch.setattr(
-        netem, "root_qdisc", Mock(side_effect=[noqueue, installed, installed, noqueue])
+        netem.Egress, "root", Mock(side_effect=[noqueue, installed, installed, noqueue])
     )
     command = Mock()
     monkeypatch.setattr(netem, "command", command)
     with pytest.raises(OSError, match="fallo de prueba"):
-        with netem.shaped("eth0", Condition(40, 1)):
+        with netem.Egress("cliente", "eth0", "192.0.2.2").shaped(Condition(40, 1)):
             raise OSError("fallo de prueba")
     assert command.call_args.args == (
-        "tc", "qdisc", "del", "dev", "eth0", "root", "handle", netem.HANDLE
+        "cliente", "tc", "qdisc", "del", "dev", "eth0", "root", "handle", netem.HANDLE
     )
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_two_egresses_restore_even_if_return_setup_fails(monkeypatch, fail):
+    queues = {"cliente": {"kind": "noqueue"}, "caddy": {"kind": "noqueue"}}
+    installed = {
+        "kind": "netem", "handle": netem.HANDLE, "packets": 0, "drops": 0,
+        "options": {"delay": {"delay": 0.04}, "loss-random": {"loss": 0.01}},
+    }
+
+    def command(container, *args):
+        if args[2] == "replace":
+            queues[container] = installed
+            if fail and container == "caddy":
+                raise RuntimeError("fallo tras instalar la cola")
+        elif args[2] == "del":
+            queues[container] = {"kind": "noqueue"}
+
+    monkeypatch.setattr(netem, "command", command)
+    monkeypatch.setattr(netem.Egress, "root", lambda self: queues[self.container])
+    ida = netem.Egress("cliente", "eth0", "192.0.2.2")
+    vuelta = netem.Egress("caddy", "eth0", "192.0.2.3")
+    with pytest.raises(RuntimeError, match="fallo"):
+        with ida.shaped(Condition(40, 1)), vuelta.shaped(Condition(40, 1)):
+            assert queues == {"cliente": installed, "caddy": installed}
+            raise RuntimeError("fallo durante la medición")
+    assert queues == {"cliente": {"kind": "noqueue"}, "caddy": {"kind": "noqueue"}}
 
 
 def test_analysis_handles_conditions_without_valid_data(tmp_path):

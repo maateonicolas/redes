@@ -1,0 +1,2 @@
+retardo_ms,perdida_pct,tasa_mbit,pares_validos,mediana_duracion_h2_ms,mediana_duracion_h3_ms,menor_mediana_duracion,dif_mediana_ttfb_ms,dif_mediana_duracion_ms,dif_mediana_caudal_mbps
+40,1.0,0,1,2187.777780000033,1121.0999390000325,HTTP/3,-89.78657199986628,-1066.6778410000006,3.648174785796623
